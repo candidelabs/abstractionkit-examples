@@ -10,6 +10,9 @@
     "lint": "eslint src/**/*.ts"
   },
   "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "abstractionkit": "^2.1.0",
     "cbor": "^10.0.12",
