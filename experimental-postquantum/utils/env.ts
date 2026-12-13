@@ -12,6 +12,11 @@ const DEFAULTS: Record<string, string> = {
     NODE_URL: 'https://ethereum-sepolia-rpc.publicnode.com',
     BUNDLER_URL: 'https://api.candide.dev/public/v3/11155111',
     PAYMASTER_URL: 'https://api.candide.dev/public/v3/11155111',
+    // The second chain of the multi-chain example: Optimism Sepolia.
+    CHAIN_ID2: '11155420',
+    NODE_URL2: 'https://sepolia.optimism.io',
+    BUNDLER_URL2: 'https://api.candide.dev/public/v3/11155420',
+    PAYMASTER_URL2: 'https://api.candide.dev/public/v3/11155420',
 }
 
 function requireEnv(key: string): string {
@@ -53,6 +58,26 @@ export function loadEnv(): Env {
         sponsorshipPolicyId: process.env.SPONSORSHIP_POLICY_ID || undefined,
         // FOR EXAMPLES: a real application gets the seed of a key from a secure source, not from a file
         postQuantumSeed: requireSeed(),
+    }
+}
+
+export interface SecondChain {
+    chainId: bigint
+    nodeUrl: string
+    bundlerUrl: string
+    paymasterUrl: string
+    /** A gas policy of the paymaster of the second chain: SPONSORSHIP_POLICY_ID2, or that of the first chain. */
+    sponsorshipPolicyId?: string
+}
+
+/** The second chain of the multi-chain example (04): CHAIN_ID2, NODE_URL2, BUNDLER_URL2, PAYMASTER_URL2. */
+export function loadSecondChain(): SecondChain {
+    return {
+        chainId: BigInt(requireEnv('CHAIN_ID2')),
+        nodeUrl: requireEnv('NODE_URL2'),
+        bundlerUrl: requireEnv('BUNDLER_URL2'),
+        paymasterUrl: requireEnv('PAYMASTER_URL2'),
+        sponsorshipPolicyId: process.env.SPONSORSHIP_POLICY_ID2 || process.env.SPONSORSHIP_POLICY_ID || undefined,
     }
 }
 
