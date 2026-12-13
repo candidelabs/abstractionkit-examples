@@ -142,3 +142,9 @@ The [post-quantum document of abstractionkit](https://github.com/candidelabs/abs
 - **Two of the signers are stand-ins**, so that the examples run in node: the ML-DSA authenticator (`utils/mldsa-authenticator.ts`) and the passkey with the PRF extension (`utils/passkey-simulator.ts`). In a browser, `navigator.credentials` takes their place. What a real ML-DSA authenticator signs is presumed, not tested.
 - **`ExperimentalFalconSigner` is not constant time**, and both signers of the SDK keep their secret key in memory: they are for development.
 - **A Safe found again by its address is told its key** when the key is a Falcon or an ML-DSA one (`expectedSigners`), as `05` does: the gas of their verification is not part of an estimation.
+
+## Acknowledgements
+
+- **[lean-sphincs](https://github.com/ethereum/lean-sphincs)**, of the Ethereum Foundation: the leanSPHINCS scheme and its Solidity verifier.
+- **[ETHFALCON](https://github.com/ZKNoxHQ/ETHFALCON)**, of ZKNOX: the Falcon-512 verifier with a Keccak-based hash-to-point, and its reference signer.
+- **[ETHDILITHIUM](https://github.com/ZKNoxHQ/ETHDILITHIUM)**, of ZKNOX: the ML-DSA-44 verifier, and the expanded form of the public key that it reads.
