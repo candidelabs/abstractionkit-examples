@@ -17,10 +17,16 @@ export interface CredentialCreationOptions {
 }
 
 export enum UserVerificationRequirement {
-  'required',
-  'preferred',
-  'discouraged',
+  required = 'required',
+  preferred = 'preferred',
+  discouraged = 'discouraged',
 }
+
+/** User verification levels this simulator supports: the enum, or the WebAuthn string literals a browser caller would pass. */
+export type SupportedUserVerification =
+  | Exclude<UserVerificationRequirement, UserVerificationRequirement.discouraged>
+  | 'required'
+  | 'preferred'
 
 /**
  * Public key credetial creation options, restricted to a subset of options that this module supports.
@@ -35,7 +41,7 @@ export interface PublicKeyCredentialCreationOptions {
     alg: number
   }[]
   attestation?: 'none'
-  userVerification?: Exclude<UserVerificationRequirement, UserVerificationRequirement.discouraged>
+  userVerification?: SupportedUserVerification
 }
 
 export interface CredentialRequestOptions {
@@ -54,7 +60,7 @@ export interface PublicKeyCredentialRequestOptions {
     id: Uint8Array
   }[]
   // we don't support discouraged user verification
-  userVerification?: Exclude<UserVerificationRequirement, UserVerificationRequirement.discouraged>
+  userVerification?: SupportedUserVerification
   attestation?: 'none'
 }
 
@@ -172,7 +178,7 @@ export class WebAuthnCredentials {
       origin: `https://${publicKey.rp.id}`,
     }
 
-    const userVerification = publicKey.userVerification ?? 'preferred'
+    const userVerification = publicKey.userVerification ?? UserVerificationRequirement.preferred
     const uvFlag = userVerification === UserVerificationRequirement.required ? 0x04 : 0x00
 
     // Build attested credential data: aaguid (16) + credIdLen (2) + credId + coseKey
@@ -220,7 +226,7 @@ export class WebAuthnCredentials {
       origin: `https://${publicKey.rpId}`,
     }
 
-    const userVerification = publicKey.userVerification ?? 'preferred'
+    const userVerification = publicKey.userVerification ?? UserVerificationRequirement.preferred
     const uvFlag = userVerification === UserVerificationRequirement.required ? 0x04 : 0x00
 
     const authenticatorData = buildAuthenticatorData(publicKey.rpId, 0x01 | uvFlag, 0)
@@ -237,7 +243,7 @@ export class WebAuthnCredentials {
         clientDataJSON: b2ab(Buffer.from(JSON.stringify(clientData))),
         authenticatorData: b2ab(authenticatorData),
         signature: b2ab(derSignature),
-        userHandle: credential.user,
+        userHandle: b2ab(credential.user),
       },
       type: 'public-key',
     }
@@ -258,8 +264,16 @@ export function base64UrlEncode(data: Hex | Uint8Array | ArrayBufferLike): strin
   return Buffer.from(new Uint8Array(data)).toString('base64url')
 }
 
+/**
+ * Return a plain `ArrayBuffer` holding exactly `buf`'s bytes, like a real WebAuthn response does.
+ * Node `Buffer`s are often views into a shared pool, so `.buffer` alone would leak unrelated bytes;
+ * only copy when the view does not already span its whole underlying buffer.
+ */
 function b2ab(buf: Uint8Array): ArrayBuffer {
-  return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)
+  const { buffer, byteOffset, byteLength } = buf
+  if (!(buffer instanceof ArrayBuffer)) return new Uint8Array(buf).buffer
+  if (byteOffset === 0 && byteLength === buffer.byteLength) return buffer
+  return buffer.slice(byteOffset, byteOffset + byteLength)
 }
 
 /**

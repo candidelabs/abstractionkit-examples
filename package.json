@@ -10,15 +10,21 @@
     "lint": "eslint src/**/*.ts"
   },
   "license": "MIT",
+  "engines": {
+    "node": "20 || >=22"
+  },
   "dependencies": {
     "abstractionkit": "^2.2.0",
     "cbor": "^10.0.12",
     "dotenv": "^16.5.0",
-    "viem": "^2.44.4"
+    "viem": "2.58.11"
   },
   "devDependencies": {
     "ethers": "^6.16.0",
-    "rimraf": "^5.0.10",
+    "rimraf": "^6.1.4",
     "typescript": "^5.8.3"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
