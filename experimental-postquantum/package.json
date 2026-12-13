@@ -1,0 +1,24 @@
+{
+  "name": "abstractionkit-examples-experimental-postquantum",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EXPERIMENTAL: examples of the experimental, under-development post-quantum accounts of abstractionkit",
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": "20 || >=22"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.4.1",
+    "abstractionkit": "github:candidelabs/abstractionkit#post-quantum",
+    "dotenv": "^16.5.0",
+    "ethers": "^6.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3"
+  }
+}
