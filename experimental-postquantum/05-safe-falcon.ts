@@ -4,13 +4,18 @@
  * Account class : ExperimentalSafeLeanSphincsAccount (it takes Falcon keys as well)
  * Signer        : ExperimentalFalconSigner (lattice-based, post-quantum)
  * Signing method: signUserOperation(op, [signer], chainId)
- * Paymaster     : Erc7677Paymaster (sponsored)
+ * Paymaster     : none: the Safe pays for its user operations
  *
  * Falcon here is ETHFALCON, the variant of ZKNOX with a Keccak-based
  * hash-to-point: not the Falcon of NIST. Its signature is small (2088 bytes
  * with the public key, which a signature carries), and its verification is
  * costly: about 1.35 million gas, until there is a precompile. The signer is
  * not constant time.
+ *
+ * A Falcon signature verifies for about 1.35 million gas, more than a
+ * paymaster readily sponsors: unlike the other examples this one has no
+ * paymaster. The Safe pays the bundler, with ETH that the account of
+ * PRIVATE_KEY sends it.
  *
  * ==========================================================================
  * EXPERIMENTAL AND UNDER DEVELOPMENT. NOT FOR PRODUCTION.
@@ -21,23 +26,24 @@
  */
 
 import {
-    Erc7677Paymaster,
     ExperimentalFalconSigner,
     ExperimentalSafeFalconVerifier as Falcon,
     ExperimentalSafeLeanSphincsAccount as SafeAccount,
 } from 'abstractionkit'
+import { JsonRpcProvider, Wallet } from 'ethers'
 
 import { requireContracts } from './utils/contracts'
-import { loadEnv } from './utils/env'
+import { loadEnv, requirePrivateKey } from './utils/env'
 import { run } from './utils/run'
+import { sendTransaction } from './utils/transaction'
 import { waitForNonceAfter } from './utils/wait'
 
 run(async () => {
-    const { chainId, nodeUrl, bundlerUrl, paymasterUrl, sponsorshipPolicyId, postQuantumSeed } = loadEnv()
+    const { chainId, nodeUrl, bundlerUrl, postQuantumSeed } = loadEnv()
     await requireContracts(nodeUrl, 'safeFalcon')
 
-    // What the account does in this example: a call that changes nothing and moves no ETH, as a sponsored
-    // account has none. Your transactions go here.
+    // What the account does in this example: a call that changes nothing and moves no ETH. Your
+    // transactions go here.
     const call = { to: '0x000000000000000000000000000000000000dEaD', value: 0n, data: '0x' }
 
     // 1. The key, from a secret seed (POST_QUANTUM_SEED). A Falcon key has no
@@ -50,27 +56,23 @@ run(async () => {
     console.log('Account     :', account.accountAddress)
     console.log('Signer proxy:', Falcon.createSignerAddress(key.publicKey))
 
-    // The paymaster that sponsors the user operations: the accounts need no ETH.
-    const paymaster = new Erc7677Paymaster(paymasterUrl)
-    const paymasterContext = sponsorshipPolicyId ? { sponsorshipPolicyId } : {}
-    // No percentage on top of the verification gas: the account estimates it, with what the verification
-    // of its signature takes, and for a costly verification more would pass what a bundler accepts.
-    const paymasterOverrides = { verificationGasLimitPercentageMultiplier: 0 }
+    // No paymaster: the account pays the bundler for its user operations,
+    // with ETH that the account of PRIVATE_KEY sends it.
+    const provider = new JsonRpcProvider(nodeUrl)
+    const funder = new Wallet(requirePrivateKey(), provider)
 
     // 3. A user operation, signed with the key. The first one creates the
     //    Safe.
     // Create: the nonce, the gas prices and the gas limits. The gas is estimated with a dummy signature,
     // and the account adds what the verification of a real one takes.
     let userOperation = await account.createUserOperation([call], nodeUrl, bundlerUrl)
-    // Sponsor: the paymaster pays the bundler. Before signing, as the signature covers its fields.
-    let sponsored = await paymaster.createPaymasterUserOperation(
-        account,
-        userOperation,
-        bundlerUrl,
-        paymasterContext,
-        paymasterOverrides,
-    )
-    userOperation = sponsored.userOperation
+    // Fund: the account has to hold the most that the operation can cost, its gas limits at its
+    // maximum fee.
+    let maxCost =
+        (userOperation.verificationGasLimit + userOperation.callGasLimit + userOperation.preVerificationGas) *
+        userOperation.maxFeePerGas
+    let balance = await provider.getBalance(account.accountAddress)
+    if (balance < maxCost) await sendTransaction(funder, { to: account.accountAddress, value: maxCost - balance })
     // Sign.
     userOperation.signature = account.signUserOperation(userOperation, [key], chainId)
     // Send, and wait for the inclusion.
@@ -86,14 +88,11 @@ run(async () => {
     //    leanSPHINCS signature, which is not enough gas for a Falcon one.
     const existing = new SafeAccount(account.accountAddress)
     userOperation = await existing.createUserOperation([call], nodeUrl, bundlerUrl, { expectedSigners: [key.publicKey] })
-    sponsored = await paymaster.createPaymasterUserOperation(
-        existing,
-        userOperation,
-        bundlerUrl,
-        paymasterContext,
-        paymasterOverrides,
-    )
-    userOperation = sponsored.userOperation
+    maxCost =
+        (userOperation.verificationGasLimit + userOperation.callGasLimit + userOperation.preVerificationGas) *
+        userOperation.maxFeePerGas
+    balance = await provider.getBalance(existing.accountAddress)
+    if (balance < maxCost) await sendTransaction(funder, { to: existing.accountAddress, value: maxCost - balance })
     userOperation.signature = existing.signUserOperation(userOperation, [key], chainId)
     response = await existing.sendUserOperation(userOperation, bundlerUrl)
     receipt = await response.included()
