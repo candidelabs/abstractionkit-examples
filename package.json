@@ -17,11 +17,14 @@
     "abstractionkit": "^2.1.0",
     "cbor": "^10.0.12",
     "dotenv": "^16.5.0",
-    "viem": "^2.44.4"
+    "viem": "2.58.11"
   },
   "devDependencies": {
     "ethers": "^6.16.0",
     "rimraf": "^6.1.4",
     "typescript": "^5.8.3"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
