@@ -123,10 +123,12 @@ userOperation = sponsorUserOp
 ### Gas Payments in ERC-20
 
 ```ts
-userOperation = await paymaster.createTokenPaymasterUserOperation(
+const { userOperation: tokenUserOp, tokenQuote } = await paymaster.createTokenPaymasterUserOperation(
     smartAccount,
     userOperation,
     tokenAddress,
     bundlerUrl,
 )
+
+userOperation = tokenUserOp
 ```

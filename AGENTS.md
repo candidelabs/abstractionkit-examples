@@ -257,6 +257,16 @@ some examples is an **optional latency optimization** (sign in parallel with the
 paymaster's final-data fetch; see `eip-7702/simple-account/03-parallel-signing.ts`),
 **not** a requirement for v0.9.
 
+**ERC-20 gas approval.** Both token flows (`Erc7677Paymaster.createPaymasterUserOperation`
+with `{ token }`, `CandidePaymaster.createTokenPaymasterUserOperation`) prepend an
+`approve(paymaster, amount)` to the callData and return the amount as
+`tokenQuote.approveAmount`. The default is twice the quoted token cost. To change it,
+pass one of two overrides (not both): `approveAmount` (an exact `bigint`, no lower than
+the quoted cost) or `approveAmountPercentageMultiplier` (a percent added on top of the
+cost: `20` approves cost plus 20%, `0` exactly the cost). If the paymaster's final
+response raises the cost above the approval, the call throws `PAYMASTER_ERROR` with
+`approveAmount`, `tokenCost` and `quotedTokenCost` in `err.context`, so keep a buffer.
+
 The v0.9 `commit`/`finalize` split lets you sign in parallel with the paymaster's
 final-data fetch to cut latency; it is the established pattern for `CandidePaymaster`
 on EntryPoint v0.9. The single-call `Erc7677Paymaster` path also works on v0.9 when
