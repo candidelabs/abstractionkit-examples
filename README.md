@@ -37,6 +37,10 @@ Get AbstractionKit examples running in minutes:
     npx ts-node path/to/script.ts
     ```
 
+## Post-quantum accounts (experimental, under development)
+
+[`experimental-postquantum/`](./experimental-postquantum/) has examples of accounts owned with post-quantum keys (leanSPHINCS, Falcon, ML-DSA passkeys). **They are experimental and under development, as are the accounts and the verifier contracts they use: not for production.** The folder is a project of its own, with its own `package.json`: the accounts are on a branch of abstractionkit, not in a release. See its [README](./experimental-postquantum/README.md).
+
 ## Resources
 
 Candide documentation can be found at [docs.candide.dev](https://docs.candide.dev).
