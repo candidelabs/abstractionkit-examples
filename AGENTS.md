@@ -58,7 +58,6 @@ npx ts-node <folder>/<script>.ts
 | Account recovery (add a guardian, Social Recovery Module v0.2.0) | `recovery/` | `recovery.ts` |
 | Full recovery flow: guardian signs, relayer confirms, finalize after grace period (v0.2.0) | `recovery/` | `recovery-flow-v2.ts` |
 | Upgrade a deployed Safe EntryPoint v0.7 → v0.9 (swap 4337 module + fallback handler, sponsored) | `migrate-safe-v07-to-v09/` | `migrate-safe-v07-to-v09.ts` |
-| Post-quantum accounts: leanSPHINCS, Falcon, ML-DSA passkeys (EXPERIMENTAL and under development, not for production; a project of its own, see its README) | `experimental-postquantum/` | `01-safe-leansphincs.ts` |
 | EIP-7702 delegation (EntryPoint v0.9) | `eip-7702/simple-account/` | `01-upgrade-eoa.ts` |
 | EIP-7702 pay gas in ERC-20 | `eip-7702/simple-account/` | `02-upgrade-eoa-erc20-gas.ts` |
 | EIP-7702 two-phase parallel signing (sponsor latency optimization) | `eip-7702/simple-account/` | `03-parallel-signing.ts` |

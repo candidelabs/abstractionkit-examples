@@ -21,7 +21,6 @@
   ],
   "exclude": [
     "node_modules",
-    "experimental-postquantum",
     "test",
     "lib",
     "**/*spec.ts"
