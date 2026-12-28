@@ -7,17 +7,17 @@ dotenv.config()
 const DEFAULTS: Record<string, string> = {
     CHAIN_ID: '421614',
     NODE_URL: 'https://sepolia-rollup.arbitrum.io/rpc',
-    BUNDLER_URL: 'https://api.candide.dev/public/v3/421614',
-    PAYMASTER_URL: 'https://api.candide.dev/public/v3/421614',
+    BUNDLER_URL: 'https://api.candide.dev/public/v4/421614',
+    PAYMASTER_URL: 'https://api.candide.dev/public/v4/421614',
     // Chain abstraction defaults (Sepolia + OP Sepolia)
     CHAIN_ID1: '11155111',
     CHAIN_ID2: '11155420',
-    BUNDLER_URL1: 'https://api.candide.dev/public/v3/11155111',
-    BUNDLER_URL2: 'https://api.candide.dev/public/v3/11155420',
+    BUNDLER_URL1: 'https://api.candide.dev/public/v4/11155111',
+    BUNDLER_URL2: 'https://api.candide.dev/public/v4/11155420',
     NODE_URL1: 'https://ethereum-sepolia-rpc.publicnode.com',
     NODE_URL2: 'https://sepolia.optimism.io',
-    PAYMASTER_URL1: 'https://api.candide.dev/public/v3/11155111',
-    PAYMASTER_URL2: 'https://api.candide.dev/public/v3/11155420',
+    PAYMASTER_URL1: 'https://api.candide.dev/public/v4/11155111',
+    PAYMASTER_URL2: 'https://api.candide.dev/public/v4/11155420',
 }
 
 function get(key: string): string {

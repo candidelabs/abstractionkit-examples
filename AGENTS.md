@@ -13,8 +13,8 @@ Public endpoints for immediate development:
 
 | Service | URL |
 |---------|-----|
-| Bundler | `https://api.candide.dev/public/v3/421614` |
-| Paymaster | `https://api.candide.dev/public/v3/421614` |
+| Bundler | `https://api.candide.dev/public/v4/421614` |
+| Paymaster | `https://api.candide.dev/public/v4/421614` |
 | RPC | `https://sepolia-rollup.arbitrum.io/rpc` |
 | Chain ID | `421614` |
 
@@ -22,16 +22,16 @@ Create `.env`:
 ```env
 CHAIN_ID=421614
 NODE_URL=https://sepolia-rollup.arbitrum.io/rpc
-BUNDLER_URL=https://api.candide.dev/public/v3/421614
-PAYMASTER_URL=https://api.candide.dev/public/v3/421614
+BUNDLER_URL=https://api.candide.dev/public/v4/421614
+PAYMASTER_URL=https://api.candide.dev/public/v4/421614
 PUBLIC_ADDRESS=<your-eoa-address>
 PRIVATE_KEY=<your-eoa-private-key>
 ```
 
 If using chain-abstraction examples
 ```env
-BUNDLER_URL1=https://api.candide.dev/public/v3/11155111
-BUNDLER_URL2=https://api.candide.dev/public/v3/11155420
+BUNDLER_URL1=https://api.candide.dev/public/v4/11155111
+BUNDLER_URL2=https://api.candide.dev/public/v4/11155420
 NODE_URL1=https://ethereum-sepolia-rpc.publicnode.com
 NODE_URL2=https://sepolia.optimism.io
 CHAIN_ID1=11155111

@@ -111,6 +111,6 @@ const tx: MetaTransaction = {
 ```env
 CHAIN_ID=421614
 NODE_URL=https://sepolia-rollup.arbitrum.io/rpc
-BUNDLER_URL=https://api.candide.dev/public/v3/421614
-PAYMASTER_URL=https://api.candide.dev/public/v3/421614
+BUNDLER_URL=https://api.candide.dev/public/v4/421614
+PAYMASTER_URL=https://api.candide.dev/public/v4/421614
 ```

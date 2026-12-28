@@ -103,7 +103,7 @@ Optional (auto-generated if not provided):
 
 ## Gas Sponsorship
 
-All examples use `CandidePaymaster` with the commit/finalize parallel signing protocol for gas sponsorship. Set `PAYMASTER_URL1` and `PAYMASTER_URL2` in your `.env` (defaults to `https://api.candide.dev/public/v3/{chainId}`).
+All examples use `CandidePaymaster` with the commit/finalize parallel signing protocol for gas sponsorship. Set `PAYMASTER_URL1` and `PAYMASTER_URL2` in your `.env` (defaults to `https://api.candide.dev/public/v4/{chainId}`).
 
 ## Key Code Pattern
 
